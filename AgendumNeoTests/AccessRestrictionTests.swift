@@ -50,7 +50,17 @@ struct AccessRestrictionTests {
     func copyNamesOwner() {
         let r = AccessRestriction.ssoPartialResults
         #expect(r.title(owner: "acme").contains("acme"))
-        #expect(r.detail(owner: "acme").contains("acme"))
-        #expect(r.bannerText(owner: "acme").contains("acme"))
+        #expect(r.detail(owner: "acme", wording: .ghCLI).contains("acme"))
+        #expect(r.bannerText(owner: "acme", wording: .ghCLI).contains("acme"))
+    }
+
+    @Test("gh wording keeps the Mac copy unchanged")
+    func ghWordingUnchanged() {
+        #expect(AccessRestriction.ssoRequired(url: nil).detail(owner: "acme", wording: .ghCLI)
+                == "Your GitHub CLI token isn't authorized for acme's SAML single sign-on, so its pull requests and issues are hidden. Authorize the token for acme, then refresh.")
+        #expect(AccessRestriction.ssoPartialResults.detail(owner: "acme", wording: .ghCLI)
+                == "Your GitHub CLI token isn't authorized for acme's SAML single sign-on, so its pull requests and issues are hidden. Authorize the token under GitHub Settings > Applications (or run `gh auth login` again and complete the SSO prompt), then refresh.")
+        #expect(AccessRestriction.ssoPartialResults.bannerText(owner: "acme", wording: .ghCLI)
+                == "Some acme results may be hidden. Your GitHub CLI token isn't authorized for its SAML single sign-on.")
     }
 }

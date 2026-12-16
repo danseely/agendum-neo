@@ -20,7 +20,20 @@ Run `xcodegen generate` after editing `project.yml` or after pulling.
 
 ## XcodeGen is the source of truth
 
-`AgendumNeo.xcodeproj` is gitignored and regenerated from `project.yml`. Never hand-edit the `.xcodeproj`; edit `project.yml` and re-run `xcodegen generate`. New source files under `AgendumNeo/` are picked up automatically by the path-based source group — you usually don't need to touch `project.yml` just to add a file.
+`AgendumNeo.xcodeproj` is gitignored and regenerated from `project.yml`. Never hand-edit the `.xcodeproj`; edit `project.yml` and re-run `xcodegen generate`. New source files under `AgendumNeo/` or `Shared/` are picked up automatically by the path-based source groups — you usually don't need to touch `project.yml` just to add a file.
+
+## Folder layout
+
+- `Shared/` holds code meant for both the Mac app and the planned iPad app (see `docs/ipad/README.md`): the GitHub client and models, `AppModel`, `SyncEngine`, `AuthProvider`, and the inbox screen (`Shared/Views/InboxView.swift`). Keep it free of AppKit and `gh`; put platform-only bits behind `#if os(macOS)`.
+- `AgendumNeo/` is the Mac app: the app entry, the `RootView` wrapper (window auto-sizing, browser-style zoom), `RestorationGuard`, window-size helpers, `ListDoubleClickHandler`, and the `gh` CLI wrapper.
+- Only the Mac target exists today, so `Shared/` compiles only for macOS in CI. To check it still compiles for iPadOS, typecheck it against the simulator SDK:
+
+```sh
+xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 6 \
+  -strict-concurrency=complete -enable-upcoming-feature ExistentialAny \
+  -target arm64-apple-ios26.0-simulator \
+  -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" $(find Shared -name '*.swift')
+```
 
 ## Swift 6, strict concurrency complete
 
@@ -30,9 +43,11 @@ Run `xcodegen generate` after editing `project.yml` or after pulling.
 
 `AgendumNeoTests/` uses `@Suite` / `@Test` / `#expect` from the `Testing` module. Don't reintroduce XCTest.
 
-## Auth piggybacks on `gh`
+## Auth goes through `AuthProvider`
 
-There is no in-app auth UI. `GHCLI.swift` shells out to `gh auth status` and `gh auth token`. To exercise auth paths locally you need a working `gh` install authenticated to at least one account.
+Shared code never calls `gh`. `AppModel` takes an `AuthProvider` (list accounts, token for an account, invalidate on a 401, sign out, plus the provider's user-facing wording). On the Mac that is `GHCLIAuthProvider`, which wraps `GHCLI.swift` (`gh auth status` and `gh auth token`), so there is still no in-app auth UI on the Mac. To exercise auth paths locally you need a working `gh` install authenticated to at least one account. Tests use `FakeAuthProvider` and inject a stubbed `URLSession` through `AppModel`'s `makeClient`.
+
+`AppModel.authState` (loading, signed out, signed in) picks the screen. `AppModel.generation` is bumped on sign-out and namespace switches; a fetch that started under an older generation drops its result and its 401, so late responses can't write stale data back.
 
 ## Demo mode for UI work
 
@@ -40,7 +55,7 @@ Launch with `--demo` (`CommandLine.arguments`) to skip the network and use `Demo
 
 ## Architecture in one paragraph
 
-`AgendumNeoApp` declares a `WindowGroup` and a `MenuBarExtra`, both rendering `RootView` against a shared `@Observable AppModel`. `AppModel.bootstrap()` loads namespaces from `gh`, picks an active one (persisted in `UserDefaults`), and hands it to `SyncEngine`, which polls every 5 minutes via `GitHubClient` (GraphQL over the `gh`-issued token). All UI state lives on `AppModel`; views are stateless apart from local `@State` like list selection.
+`AgendumNeoApp` declares a `WindowGroup` and a `MenuBarExtra`, both rendering `RootView` (which wraps the shared `InboxView`) against a shared `@Observable AppModel`. `AppModel.bootstrap()` loads namespaces through its `AuthProvider` (`gh` on the Mac), picks an active one (persisted in `UserDefaults`), and hands it to `SyncEngine`, which polls every 5 minutes via `GitHubClient` (GraphQL over the `gh`-issued token). All UI state lives on `AppModel`; views are stateless apart from local `@State` like list selection.
 
 ## Known drift: macOS 15 deployment target vs Tahoe SDK
 

@@ -1,5 +1,10 @@
 import SwiftUI
 
+enum InboxItemID: Hashable {
+    case pr(String)
+    case issue(String)
+}
+
 /// A view-layer enum unifying the three inbox row shapes into a single
 /// `RowValue` type so they can share one `Table` (and therefore one selection
 /// surface, one scroll surface, and one column schema).
