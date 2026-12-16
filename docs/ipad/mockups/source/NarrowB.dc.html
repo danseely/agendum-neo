@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agendum iPad, narrow window, title only</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#007aff}a:hover{color:#0062cc}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;table-layout:fixed;font-size:15px;color:#1d1d1f}
+.t td,.t th{padding:0 12px;height:44px;border-bottom:1px solid #e5e5ea;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t th{height:34px;font-size:12px;font-weight:600;color:#6e6e73}
+.t td:first-child,.t th:first-child{padding-left:20px}
+.t .m{color:#6e6e73}
+</style>
+</helmet>
+<div style="width:400px;height:820px;box-sizing:border-box;position:relative;background:#ffffff;border-radius:18px;overflow:hidden;font-family:-apple-system,'SF Pro Text',system-ui,'Helvetica Neue',sans-serif;display:flex;flex-direction:column">
+<div aria-hidden="true" style="position:absolute;left:14px;top:8px;display:flex;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#ff5f57"></span><span style="width:10px;height:10px;border-radius:50%;background:#febc2e"></span><span style="width:10px;height:10px;border-radius:50%;background:#28c840"></span></div>
+<div style="padding-top:14px"><div style="height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px">
+<button style="all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.10);backdrop-filter:blur(20px);font-size:15px;font-weight:600;color:#1d1d1f">danseely <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+
+<button aria-label="Refresh" style="all:unset;cursor:pointer;width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.10);backdrop-filter:blur(20px);color:#1d1d1f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+</div></div>
+<div style="flex:1;overflow:hidden">
+<div style="padding:16px 16px 6px;font-size:15px;font-weight:600;color:#1d1d1f">Your PRs <span style="color:#6e6e73;font-weight:400">(10)</span></div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Add keyboard shortcut cheat-sheet overlay</div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Stream sync deltas instead of full snapshots</div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Adopt Liquid Glass material in the menu bar popover</div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Cache GraphQL responses on disk between launches</div>
+<div style="padding:16px 16px 6px;font-size:15px;font-weight:600;color:#1d1d1f">Awaiting your review <span style="color:#6e6e73;font-weight:400">(5)</span></div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Roll session tokens without dropping live syncs</div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Shard the search index by namespace</div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Queue-depth autoscaling for ingest workers</div>
+<div style="padding:16px 16px 6px;font-size:15px;font-weight:600;color:#1d1d1f">Assigned issues <span style="color:#6e6e73;font-weight:400">(6)</span></div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Menu bar count lags one sync behind the window</div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Namespace picker loses selection after wake from sleep</div>
+<div style="padding:11px 16px;border-bottom:1px solid #e5e5ea;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Status pills clip at the largest accessibility text size</div>
+</div>
+<div style="flex:none;padding:12px 16px;background:#f2f2f7;border-top:1px solid #e5e5ea;font-size:13px;line-height:1.4;color:#3c3c43">Option B. Title becomes the first column on both platforms, and a narrow window shows only titles. Status, repo and author disappear until the window widens.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":400,"height":820}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

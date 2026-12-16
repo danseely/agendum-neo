@@ -1,7 +1,7 @@
 import Foundation
 
 /// A non-fatal access restriction detected on a GitHub response. The canonical
-/// signal is the `X-GitHub-SSO` response header: when the `gh`-issued token
+/// signal is the `X-GitHub-SSO` response header: when the token
 /// isn't authorized for an organization that enforces SAML single sign-on,
 /// GitHub does NOT error — `viewer.organizations` still lists the org (so it
 /// shows in the namespace picker), but `search` over that org's repos silently
@@ -72,17 +72,17 @@ enum AccessRestriction: Sendable, Equatable {
         "Can't load \(owner)'s pull requests"
     }
 
-    func detail(owner: String) -> String {
+    func detail(owner: String, wording: AuthWording) -> String {
         switch self {
         case .ssoRequired:
-            return "Your GitHub CLI token isn't authorized for \(owner)'s SAML single sign-on, so its pull requests and issues are hidden. Authorize the token for \(owner), then refresh."
+            return "Your \(wording.credentialName) isn't authorized for \(owner)'s SAML single sign-on, so its pull requests and issues are hidden. Authorize the token for \(owner), then refresh."
         case .ssoPartialResults:
-            return "Your GitHub CLI token isn't authorized for \(owner)'s SAML single sign-on, so its pull requests and issues are hidden. Authorize the token under GitHub Settings > Applications (or run `gh auth login` again and complete the SSO prompt), then refresh."
+            return "Your \(wording.credentialName) isn't authorized for \(owner)'s SAML single sign-on, so its pull requests and issues are hidden. Authorize the token under GitHub Settings > Applications\(wording.ssoReauthorizeHint), then refresh."
         }
     }
 
     /// One-line form for the banner shown above a partially-restricted list.
-    func bannerText(owner: String) -> String {
-        "Some \(owner) results may be hidden. Your GitHub CLI token isn't authorized for its SAML single sign-on."
+    func bannerText(owner: String, wording: AuthWording) -> String {
+        "Some \(owner) results may be hidden. Your \(wording.credentialName) isn't authorized for its SAML single sign-on."
     }
 }

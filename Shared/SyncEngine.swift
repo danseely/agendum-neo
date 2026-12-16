@@ -31,29 +31,35 @@ final class SyncEngine {
 
     func fetchOnce(namespace: Namespace) async {
         guard let model else { return }
+        let started = model.generation
         model.isLoading = true
-        defer { model.isLoading = false }
-        do {
-            let accountID = "\(namespace.host)/\(namespace.accountLogin)"
-            let token: String
-            if let cached = model.token(forAccount: accountID) {
-                token = cached
-            } else {
-                token = try await GHCLI.token(for: GHAccount(
-                    host: namespace.host,
-                    login: namespace.accountLogin,
-                    isActive: false
-                ))
+        defer {
+            // A newer fetch owns the spinner once the generation moves on.
+            if model.generation == started {
+                model.isLoading = false
             }
-            let client = GitHubClient(host: namespace.host, token: token)
+        }
+        let account = GHAccount(
+            host: namespace.host,
+            login: namespace.accountLogin,
+            isActive: false
+        )
+        do {
+            let token = try await model.token(for: account)
+            let client = model.makeClient(namespace.host, token)
             let result = try await client.fetchInbox(for: namespace)
+            guard model.generation == started else { return }
             model.ingest(result.snapshot, restriction: result.restriction)
             model.lastSyncedAt = Date()
             model.lastError = nil
             model.hasCompletedFirstSync = true
-        } catch is CancellationError {
-            return
         } catch {
+            guard model.generation == started, !AppModel.isCancellation(error) else { return }
+            if case GitHubError.httpStatus(401, _) = error,
+               await model.handleUnauthorized(account: account, startedAt: started) {
+                return
+            }
+            guard model.generation == started else { return }
             model.lastError = errorMessage(error)
             model.accessRestriction = nil
             model.hasCompletedFirstSync = true
@@ -62,8 +68,6 @@ final class SyncEngine {
 
     private func errorMessage(_ error: any Error) -> String {
         switch error {
-        case let e as GHCLIError:
-            return e.description
         case let e as GitHubError:
             switch e {
             case .httpStatus(let code, let body):

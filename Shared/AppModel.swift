@@ -29,6 +29,9 @@ final class AppModel {
     var lastSyncedAt: Date?
     var hasCompletedFirstSync: Bool = false
 
+    /// Drives which screen the inbox shows (loading, signed out, inbox).
+    private(set) var authState: AuthState = .loading
+
     /// Global UI font-scale multiplier. Persisted in `UserDefaults` so the
     /// user's preferred zoom level survives relaunch. Applied at the root
     /// view via `.environment(\.uiFontScale, …)`.
@@ -43,14 +46,36 @@ final class AppModel {
         }
     }
 
+    /// Where credentials come from (`gh` on Mac, the Keychain on iPad).
+    @ObservationIgnored let auth: any AuthProvider
+
+    /// Builds the API client for a host and token. Injectable so tests can
+    /// route requests through a stubbed `URLSession`.
+    @ObservationIgnored let makeClient: @Sendable (_ host: String, _ token: String) -> GitHubClient
+
+    /// Bumped whenever results already in flight stop being wanted: sign-out
+    /// and namespace switches. A fetch remembers the value it started with and
+    /// drops its result (or its 401) if the value has moved on, so a late
+    /// response can't write the previous account's or namespace's data back.
+    @ObservationIgnored private(set) var generation = 0
+
     @ObservationIgnored private var sync: SyncEngine!
     @ObservationIgnored private var didBootstrap = false
     @ObservationIgnored private var tokensByAccount: [String: String] = [:]
-    @ObservationIgnored private let defaults = UserDefaults.standard
+    @ObservationIgnored private let defaults: UserDefaults
     private static let selectedNamespaceKey = "AgendumNeo.selectedNamespaceID"
 
-    init() {
-        let storedScale = UserDefaults.standard.object(forKey: UIFontScale.defaultsKey) as? Double
+    init(
+        auth: any AuthProvider,
+        makeClient: @escaping @Sendable (_ host: String, _ token: String) -> GitHubClient = {
+            GitHubClient(host: $0, token: $1)
+        },
+        defaults: UserDefaults = .standard
+    ) {
+        self.auth = auth
+        self.makeClient = makeClient
+        self.defaults = defaults
+        let storedScale = defaults.object(forKey: UIFontScale.defaultsKey) as? Double
         self.uiFontScale = UIFontScale.clamp(CGFloat(storedScale ?? Double(UIFontScale.actualSize)))
         self.sync = SyncEngine(model: self)
     }
@@ -94,6 +119,7 @@ final class AppModel {
         }
         lastError = nil
         hasCompletedFirstSync = true
+        authState = .signedIn
     }
 
     /// Apply a freshly-fetched snapshot, reconciling the review section so
@@ -109,22 +135,27 @@ final class AppModel {
     }
 
     func loadNamespaces() async {
+        let started = generation
         do {
-            let accounts = try await GHCLI.listAccounts()
+            let accounts = try await auth.listAccounts()
+            guard started == generation else { return }
             guard !accounts.isEmpty else {
                 self.namespaces = []
                 self.activeNamespace = nil
-                self.lastError = "No authenticated `gh` account found. Run `gh auth login`."
+                self.lastError = auth.wording.noAccountMessage
                 self.hasCompletedFirstSync = true
+                self.authState = .signedOut
                 return
             }
 
             var all: [Namespace] = []
             for account in accounts {
-                let token = try await GHCLI.token(for: account)
+                let token = try await auth.token(for: account)
+                guard started == generation else { return }
                 tokensByAccount[account.id] = token
-                let client = GitHubClient(host: account.host, token: token)
+                let client = makeClient(account.host, token)
                 let ns = try await client.fetchNamespaces(forAccount: account)
+                guard started == generation else { return }
                 all.append(contentsOf: ns)
             }
             self.namespaces = all
@@ -140,13 +171,12 @@ final class AppModel {
             }
             self.activeNamespace = chosen
             self.lastError = nil
+            self.authState = all.isEmpty ? .signedOut : .signedIn
         } catch {
-            if let ghError = error as? GHCLIError {
-                self.lastError = ghError.description
-            } else {
-                self.lastError = String(describing: error)
-            }
+            guard started == generation, !Self.isCancellation(error) else { return }
+            self.lastError = String(describing: error)
             self.hasCompletedFirstSync = true
+            self.authState = namespaces.isEmpty ? .signedOut : .signedIn
         }
     }
 
@@ -161,6 +191,7 @@ final class AppModel {
             return
         }
         defaults.set(namespace.id, forKey: Self.selectedNamespaceKey)
+        generation += 1
         snapshot = nil
         // Lingering reviewed rows belong to the namespace that produced them;
         // start the new namespace with a clean review section (issue #69).
@@ -193,7 +224,68 @@ final class AppModel {
         await sync.fetchOnce(namespace: ns)
     }
 
-    func token(forAccount accountID: String) -> String? {
-        tokensByAccount[accountID]
+    /// The cached token for an account, or a fresh one from the provider.
+    func token(for account: GHAccount) async throws -> String {
+        if let cached = tokensByAccount[account.id] {
+            return cached
+        }
+        return try await auth.token(for: account)
+    }
+
+    /// Finish a sign-in: load accounts from scratch and start syncing. Called
+    /// directly rather than through `.task`, which only runs once per view.
+    func reloadAccounts() async {
+        generation += 1
+        sync.stop()
+        tokensByAccount = [:]
+        lastError = nil
+        hasCompletedFirstSync = false
+        authState = .loading
+        let started = generation
+        await loadNamespaces()
+        if started == generation, let activeNamespace {
+            sync.start(namespace: activeNamespace)
+        }
+    }
+
+    /// Stop syncing and forget the account: everything a later sign-in must
+    /// not see. Late results from before the sign-out are dropped via
+    /// `generation`.
+    func signOut() async {
+        generation += 1
+        sync.stop()
+        tokensByAccount = [:]
+        namespaces = []
+        activeNamespace = nil
+        snapshot = nil
+        reviewSection = []
+        accessRestriction = nil
+        lastError = nil
+        lastSyncedAt = nil
+        isLoading = false
+        hasCompletedFirstSync = false
+        defaults.removeObject(forKey: Self.selectedNamespaceKey)
+        authState = .signedOut
+        await auth.signOut()
+    }
+
+    /// GitHub rejected `account`'s token. Ignored if it came from a fetch that
+    /// started before a sign-out or namespace switch, so a stale 401 can't
+    /// remove a fresh token. Returns true when the app signed out.
+    func handleUnauthorized(account: GHAccount, startedAt started: Int) async -> Bool {
+        guard started == generation else { return false }
+        tokensByAccount[account.id] = nil
+        await auth.invalidate(account: account)
+        guard started == generation, auth.signsOutOnUnauthorized else { return false }
+        await signOut()
+        return true
+    }
+
+    /// Cancellation from Swift concurrency or from a cancelled `URLSession`
+    /// request; neither is an error to show.
+    nonisolated static func isCancellation(_ error: any Error) -> Bool {
+        if error is CancellationError { return true }
+        if let urlError = error as? URLError, urlError.code == .cancelled { return true }
+        return false
     }
 }

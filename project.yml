@@ -28,6 +28,7 @@ targets:
     platform: macOS
     sources:
       - path: AgendumNeo
+      - path: Shared
     resources:
       - path: AgendumNeo/Assets.xcassets
     settings:

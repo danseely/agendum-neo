@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agendum iPad, wide window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#007aff}a:hover{color:#0062cc}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;table-layout:fixed;font-size:15px;color:#1d1d1f}
+.t td,.t th{padding:0 12px;height:44px;border-bottom:1px solid #e5e5ea;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t th{height:34px;font-size:12px;font-weight:600;color:#6e6e73}
+.t td:first-child,.t th:first-child{padding-left:20px}
+.t .m{color:#6e6e73}
+</style>
+</helmet>
+<div style="width:1180px;height:820px;box-sizing:border-box;position:relative;background:#ffffff;border-radius:18px;overflow:hidden;font-family:-apple-system,'SF Pro Text',system-ui,'Helvetica Neue',sans-serif;display:flex;flex-direction:column">
+<div style="height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px">
+<button style="all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.10);backdrop-filter:blur(20px);font-size:15px;font-weight:600;color:#1d1d1f">danseely <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<div style="font-size:17px;font-weight:600;color:#1d1d1f">Agendum</div>
+<button aria-label="Refresh" style="all:unset;cursor:pointer;width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 16px rgba(0,0,0,.10);backdrop-filter:blur(20px);color:#1d1d1f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+</div>
+<table class="t" style="width:100%"><thead><tr><th scope="col" style="width:19%">Status</th><th scope="col" style="width:53%">Title</th><th scope="col" style="width:11%">Author</th><th scope="col" style="width:17%">Repo</th></tr></thead></table>
+<div style="flex:1;overflow:hidden">
+<div style="padding:18px 20px 6px;font-size:17px;font-weight:600;color:#1d1d1f">Your PRs <span style="color:#6e6e73;font-weight:400">(10)</span></div>
+<table class="t" style="width:100%"><tbody>
+<tr><td style="width:19%"><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(74,222,128,0.18);color:#4ade80;font-size:12px;font-weight:600;white-space:nowrap">Approved</span></td><td style="width:53%"><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Add keyboard shortcut cheat-sheet overlay</span><span style="color:#8e8e93;flex:none">#164</span></div></td><td style="width:11%" class="m">Dan</td><td style="width:17%" class="m">agendum-neo</td></tr>
+<tr><td><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(248,113,113,0.18);color:#f87171;font-size:12px;font-weight:600;white-space:nowrap">Changes requested</span></td><td><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Stream sync deltas instead of full snapshots</span><span style="color:#8e8e93;flex:none">#161</span></div></td><td class="m">Dan</td><td class="m">agendum-neo</td></tr>
+<tr><td><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(255,170,0,0.18);color:#ffaa00;font-size:12px;font-weight:600;white-space:nowrap">Waiting for review</span></td><td><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Adopt Liquid Glass material in the menu bar popover</span><span style="color:#8e8e93;flex:none">#158</span><span style="font-size:10px;font-weight:700;letter-spacing:.3px;padding:1px 5px;border-radius:999px;background:rgba(120,120,128,.16);color:#6e6e73">DRAFT</span></div></td><td class="m">Dan</td><td class="m">agendum-neo</td></tr>
+<tr><td><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(148,163,184,0.18);color:#94a3b8;font-size:12px;font-weight:600;white-space:nowrap">Commented</span></td><td><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Cache GraphQL responses on disk between launches</span><span style="color:#8e8e93;flex:none">#151</span></div></td><td class="m">Dan</td><td class="m">platform-api</td></tr>
+</tbody></table>
+<div style="padding:18px 20px 6px;font-size:17px;font-weight:600;color:#1d1d1f">Awaiting your review <span style="color:#6e6e73;font-weight:400">(5)</span></div>
+<table class="t" style="width:100%"><tbody>
+<tr><td style="width:19%"><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(167,139,250,0.18);color:#a78bfa;font-size:12px;font-weight:600;white-space:nowrap">Review requested</span></td><td style="width:53%"><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Roll session tokens without dropping live syncs</span><span style="color:#8e8e93;flex:none">#233</span></div></td><td style="width:11%" class="m">Alice</td><td style="width:17%" class="m">platform-api</td></tr>
+<tr style="background:rgba(0,122,255,.10)"><td><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(167,139,250,0.18);color:#a78bfa;font-size:12px;font-weight:600;white-space:nowrap">Review requested</span></td><td><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Shard the search index by namespace</span><span style="color:#8e8e93;flex:none">#229</span></div></td><td class="m">Priya</td><td class="m">search-service</td></tr>
+<tr><td><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(52,211,153,0.18);color:#34d399;font-size:12px;font-weight:600;white-space:nowrap">Reviewed</span></td><td><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Queue-depth autoscaling for ingest workers</span><span style="color:#8e8e93;flex:none">#226</span></div></td><td class="m">Mei</td><td class="m">ingest-pipeline</td></tr>
+</tbody></table>
+<div style="padding:18px 20px 6px;font-size:17px;font-weight:600;color:#1d1d1f">Assigned issues <span style="color:#6e6e73;font-weight:400">(6)</span></div>
+<table class="t" style="width:100%"><tbody>
+<tr><td style="width:19%"><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(45,212,191,0.18);color:#2dd4bf;font-size:12px;font-weight:600;white-space:nowrap">Assigned to you</span></td><td style="width:53%"><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Menu bar count lags one sync behind the window</span><span style="color:#8e8e93;flex:none">#61</span></div></td><td style="width:11%" class="m">Carol</td><td style="width:17%" class="m">agendum-neo</td></tr>
+<tr><td><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(45,212,191,0.18);color:#2dd4bf;font-size:12px;font-weight:600;white-space:nowrap">Assigned to you</span></td><td><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Namespace picker loses selection after wake from sleep</span><span style="color:#8e8e93;flex:none">#58</span></div></td><td class="m">Dan</td><td class="m">agendum-neo</td></tr>
+<tr><td><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(96,165,250,0.18);color:#60a5fa;font-size:12px;font-weight:600;white-space:nowrap">Open</span></td><td><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Status pills clip at the largest accessibility text size</span><span style="color:#8e8e93;flex:none">#52</span></div></td><td class="m">Riya</td><td class="m">agendum-neo</td></tr>
+</tbody></table>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

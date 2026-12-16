@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct AgendumNeoApp: App {
-    @State private var app = AppModel()
+    @State private var app = AppModel(auth: GHCLIAuthProvider())
 
     init() {
         RestorationGuard.install()
